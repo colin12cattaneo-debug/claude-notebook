@@ -25,8 +25,12 @@ You need Claude Code and Node.js 18 or later.
 /notebook send
 ```
 
-Claude does not see a note until you send it. Saving and reading notes makes no
-request to Claude; only `/notebook send` does.
+In the terminal, Claude does not see a note until you send it, and only
+`/notebook send` makes a request to Claude.
+
+The Claude apps hide a plugin's own answers, so there Claude repeats them. Each command
+then makes a small request, and Claude sees the note but is told not to use it until
+you send it.
 
 | Command | What it does |
 | :- | :- |
@@ -44,7 +48,7 @@ Without an instruction, Claude is asked to say what it understood and wait for y
 
 ## Good to know
 
-- Claude Code shows the plugin's answers under a line saying the operation was
+- In the terminal, Claude Code shows the plugin's answers under a line saying the operation was
   "blocked by hook". That is expected: it is how a note is kept from Claude.
 - A note written while Claude is working is saved when that turn ends.
 - `/clear` starts a new chat. Earlier notes stay in `/notebook all`.

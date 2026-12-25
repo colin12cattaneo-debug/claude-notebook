@@ -25,8 +25,12 @@ Servono Claude Code e Node.js 18 o successivo.
 /notebook send
 ```
 
-Claude non vede un appunto finché non lo invii. Salvare e leggere gli appunti non
-invia richieste a Claude: lo fa solo `/notebook send`.
+Nel terminale Claude non vede un appunto finché non lo invii, e solo `/notebook send`
+invia una richiesta a Claude.
+
+Le app di Claude nascondono le risposte dei plugin, quindi lì le ripete Claude. Ogni
+comando invia allora una piccola richiesta, e Claude vede l'appunto ma riceve
+l'istruzione di non usarlo finché non lo invii.
 
 | Comando | Cosa fa |
 | :- | :- |
@@ -44,7 +48,7 @@ Senza istruzioni, a Claude viene chiesto di dire cosa ha capito e aspettarti.
 
 ## Da sapere
 
-- Claude Code mostra le risposte del plugin sotto la scritta "blocked by hook".
+- Nel terminale Claude Code mostra le risposte del plugin sotto la scritta "blocked by hook".
   È normale: è il modo in cui l'appunto non arriva a Claude.
 - Un appunto scritto mentre Claude lavora viene salvato alla fine del turno.
 - `/clear` apre una nuova chat. Gli appunti precedenti restano in `/notebook all`.

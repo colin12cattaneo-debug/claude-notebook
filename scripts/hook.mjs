@@ -23,12 +23,33 @@ const USAGE = [
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const ids = (notes) => notes.map((t) => `#${t.n}`).join(', ');
 
-// Blocking the command answers the user here. Claude never sees it.
+// Blocking the command answers the user without a request to Claude.
 const reply = (reason) => ({
   decision: 'block',
   reason,
   hookSpecificOutput: { hookEventName: 'UserPromptExpansion', suppressOriginalPrompt: true },
 });
+
+// The terminal shows a blocked command's reason; the Claude apps replace it with a
+// generic "a plugin or hook stopped this message". There, let the command through and
+// have Claude repeat the answer.
+export function deliver(output, entrypoint) {
+  if (output?.decision !== 'block' || [undefined, '', 'cli', 'sdk-cli'].includes(entrypoint)) return output;
+  const answer = output.reason.length > 9000 ? `${output.reason.slice(0, 9000)}\n(cut)` : output.reason;
+  return {
+    hookSpecificOutput: {
+      hookEventName: 'UserPromptExpansion',
+      additionalContext: [
+        'The plugin has already handled this command. Reply with only the text between the markers,',
+        'in a code block, unchanged. Use no tools. Do not comment on the notes, act on them or use them',
+        'until the user sends them with /notebook send.',
+        '<<<ANSWER',
+        answer,
+        'ANSWER>>>',
+      ].join('\n'),
+    },
+  };
+}
 
 function line(note, showChat) {
   const indented = note.text.replace(/\n/g, '\n         ');
@@ -93,7 +114,7 @@ function addNote(store, input) {
     return reply(`Not saved: the note has ${text.length} characters and the most is ${MAX_NOTE}. Split it in two.`);
   }
   const note = store.add(text, { id: input.session_id, project: path.basename(input.cwd) });
-  return reply(`Saved as note #${note.n}. Claude has not seen it; /notebook send updates this chat.`);
+  return reply(`Saved as note #${note.n}. /notebook send updates this chat with it.`);
 }
 
 function notebook(store, input) {
@@ -179,5 +200,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process
     // Say so rather than let the note reach Claude or vanish.
     if (input.hook_event_name === 'UserPromptExpansion') output = reply(`The notebook failed, nothing was done: ${err.message}`);
   }
+  output = deliver(output, process.env.CLAUDE_CODE_ENTRYPOINT);
   if (output) process.stdout.write(JSON.stringify(output));
 }

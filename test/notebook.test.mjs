@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { beforeEach, afterEach, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { handle, MAX_CONTEXT, MAX_NOTE } from '../scripts/hook.mjs';
+import { deliver, handle, MAX_CONTEXT, MAX_NOTE } from '../scripts/hook.mjs';
 import { Store } from '../scripts/store.mjs';
 
 const script = fileURLToPath(new URL('../scripts/hook.mjs', import.meta.url));
@@ -108,7 +108,7 @@ const input = (text) =>
 test('notes written at the same time by many processes are all kept', async () => {
   await Promise.all(
     Array.from({ length: 12 }, (_, i) => new Promise((resolve) => {
-      const p = spawn(process.execPath, [script], { env: { ...process.env, CLAUDE_NOTEBOOK_DIR: dir } });
+      const p = spawn(process.execPath, [script], { env: { ...process.env, CLAUDE_CODE_ENTRYPOINT: 'cli', CLAUDE_NOTEBOOK_DIR: dir } });
       p.on('close', resolve);
       p.stdin.end(input(`n${i}`));
     })),
@@ -119,8 +119,17 @@ test('notes written at the same time by many processes are all kept', async () =
 test('a write error is reported and the note does not reach Claude', () => {
   const blocked = path.join(dir, 'file');
   fs.writeFileSync(blocked, '');
-  const p = spawnSync(process.execPath, [script], { input: input('x'), env: { ...process.env, CLAUDE_NOTEBOOK_DIR: blocked }, encoding: 'utf8' });
+  const p = spawnSync(process.execPath, [script], { input: input('x'), env: { ...process.env, CLAUDE_CODE_ENTRYPOINT: 'cli', CLAUDE_NOTEBOOK_DIR: blocked }, encoding: 'utf8' });
   const out = JSON.parse(p.stdout);
   assert.equal(out.decision, 'block');
   assert.match(out.reason, /nothing was done/);
+});
+
+test('in the Claude apps the answer goes through Claude, in the terminal it does not', () => {
+  const out = note('one');
+  for (const e of [undefined, 'cli', 'sdk-cli']) assert.equal(deliver(out, e), out);
+  const relayed = deliver(out, 'claude-desktop');
+  assert.equal(relayed.decision, undefined);
+  assert.match(shared(relayed), /Saved as note #1/);
+  assert.equal(deliver(undefined, 'claude-desktop'), undefined);
 });
