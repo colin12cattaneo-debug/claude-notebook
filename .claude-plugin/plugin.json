@@ -1,0 +1,9 @@
+{
+  "name": "notebook",
+  "version": "0.1.0",
+  "description": "Jot down notes and ideas without telling Claude, then update the chat with them when you choose.",
+  "author": { "name": "colin12cattaneo-debug" },
+  "repository": "https://github.com/colin12cattaneo-debug/claude-notebook",
+  "license": "MIT",
+  "keywords": ["notes", "notebook", "ideas"]
+}

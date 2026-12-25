@@ -1,0 +1,12 @@
+{
+  "name": "notebook",
+  "description": "A notebook beside your Claude Code chats",
+  "owner": { "name": "colin12cattaneo-debug" },
+  "plugins": [
+    {
+      "name": "notebook",
+      "source": "./",
+      "description": "Jot down notes and ideas without telling Claude, then update the chat with them when you choose."
+    }
+  ]
+}
